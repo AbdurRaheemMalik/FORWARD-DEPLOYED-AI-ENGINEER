@@ -22,8 +22,8 @@ def store():
     """A fresh sample store per test, with extra non-contract columns added as
     leak bait: they must never appear in a response."""
     s = FakeStore.sample()
-    s.customers["C0096"].update(email="taylor@example.test", phone_number="555-0100")
-    s.accounts["A00061"].update(account_number="000123456", current_balance="2510.33")
+    s.customers["CUS001"].update(email="taylor@example.test", phone_number="555-0100")
+    s.accounts["ACC001"].update(account_number="000123456", current_balance="2510.33")
     return s
 
 

@@ -21,13 +21,13 @@ class FakeStore:
     @classmethod
     def sample(cls):
         s = cls()
-        s.customers["C0096"] = {"customer_id": "C0096", "first_name": "Taylor", "last_name": "Wilson",
+        s.customers["CUS001"] = {"customer_id": "CUS001", "first_name": "Taylor", "last_name": "Wilson",
                                 "segment": "Premium"}
-        s.accounts["A00061"] = {"account_id": "A00061", "customer_id": "C0096", "account_type": "Mortgage",
-                                "status": "Active"}
-        for cid, status in [("CP00001", "Open"), ("CP00002", "In Review"), ("CP00003", "Escalated"),
-                            ("CP00004", "Closed"), ("CP00005", "Pending Approval")]:
-            s.complaints[cid] = {"complaint_id": cid, "customer_id": "C0096", "account_id": None,
+        s.accounts["ACC001"] = {"account_id": "ACC001", "customer_id": "CUS001", "account_type": "Mortgage",
+                                "status": "ACTIVE"}
+        for cid, status in [("CMP001", "Open"), ("CMP002", "In Review"), ("CMP003", "Escalated"),
+                            ("CMP004", "Closed"), ("CMP005", "Pending Approval")]:
+            s.complaints[cid] = {"complaint_id": cid, "customer_id": "CUS001", "account_id": None,
                                  "category": "Fees", "status": status, "date_opened": date(2026, 8, 1),
                                  "date_closed": date(2026, 8, 20) if status == "Closed" else None,
                                  "channel": "Web", "priority": "Medium"}

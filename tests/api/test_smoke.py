@@ -3,23 +3,23 @@ from tests.api.conftest import ANALYST, SUPERVISOR
 
 
 def test_get_customer_returns_only_the_four_contract_fields(client):
-    response = client.get("/customers/C0096", headers=ANALYST)
+    response = client.get("/customers/CUS001", headers=ANALYST)
     assert response.status_code == 200
     assert set(response.json()) == {"customer_id", "first_name", "last_name", "segment"}
 
 
 def test_get_accounts_has_no_balance(client):
-    response = client.get("/customers/C0096/accounts", headers=ANALYST)
+    response = client.get("/customers/CUS001/accounts", headers=ANALYST)
     assert response.status_code == 200
     body = response.json()
-    assert body["customer_id"] == "C0096"
+    assert body["customer_id"] == "CUS001"
     assert len(body["accounts"]) == 1
     for account in body["accounts"]:
         assert set(account) == {"account_id", "customer_id", "account_type", "status"}
 
 
 def test_get_complaint_with_history(client):
-    response = client.get("/complaints/CP00002", headers=ANALYST)
+    response = client.get("/complaints/CMP002", headers=ANALYST)
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "In Review"
@@ -29,7 +29,7 @@ def test_get_complaint_with_history(client):
 
 
 def test_patch_status_to_in_review_as_analyst(client):
-    response = client.patch("/complaints/CP00001/status", headers=ANALYST,
+    response = client.patch("/complaints/CMP001/status", headers=ANALYST,
                             json={"target_status": "In Review", "reason": "Starting the review."})
     assert response.status_code == 200
     body = response.json()
@@ -40,11 +40,11 @@ def test_patch_status_to_in_review_as_analyst(client):
 
 
 def test_close_as_supervisor(client):
-    response = client.post("/complaints/CP00002/close", headers=SUPERVISOR, json={
+    response = client.post("/complaints/CMP002/close", headers=SUPERVISOR, json={
         "resolution": {"outcome": "upheld", "summary": "Refunded the disputed card payment.",
                        "compensation_cad": 45.00},
         "communication_date": "2026-03-02",
-        "evidence_refs": ["CP00002", "KB-003#c004"],
+        "evidence_refs": ["CMP002", "KB-003#c004"],
     })
     assert response.status_code == 200
     body = response.json()
@@ -55,16 +55,16 @@ def test_close_as_supervisor(client):
 
 
 def test_no_api_v1_prefix(client):
-    assert client.get("/api/v1/customers/C0096", headers=ANALYST).status_code == 404
+    assert client.get("/api/v1/customers/CUS001", headers=ANALYST).status_code == 404
 
 
 # ---------- regression tests (beyond the six smoke tests) ----------
 
 def test_get_complaint_after_patch_shows_the_new_history_row(client):
-    patched = client.patch("/complaints/CP00001/status", headers=ANALYST,
+    patched = client.patch("/complaints/CMP001/status", headers=ANALYST,
                            json={"target_status": "In Review", "reason": "Starting the review."})
     assert patched.status_code == 200
-    response = client.get("/complaints/CP00001", headers=ANALYST)
+    response = client.get("/complaints/CMP001", headers=ANALYST)
     assert response.status_code == 200
     last = response.json()["history"][-1]
     assert (last["old_status"], last["new_status"]) == ("Open", "In Review")
@@ -72,10 +72,10 @@ def test_get_complaint_after_patch_shows_the_new_history_row(client):
 
 
 def test_open_complaint_cannot_be_closed(client):
-    response = client.post("/complaints/CP00001/close", headers=SUPERVISOR, json={
+    response = client.post("/complaints/CMP001/close", headers=SUPERVISOR, json={
         "resolution": {"outcome": "upheld", "summary": "Refunded the duplicate fee."},
         "communication_date": "2026-09-01",
-        "evidence_refs": ["CP00001"],
+        "evidence_refs": ["CMP001"],
     })
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "INVALID_TRANSITION"

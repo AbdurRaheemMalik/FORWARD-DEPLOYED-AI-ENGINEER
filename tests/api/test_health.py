@@ -1,4 +1,4 @@
-"""Exercise 3.2.1: the two health checks, with no real database."""
+"""The two health checks, with no real database."""
 from contextlib import contextmanager
 
 from fastapi.testclient import TestClient

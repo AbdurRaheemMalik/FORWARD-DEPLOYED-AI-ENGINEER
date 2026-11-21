@@ -79,6 +79,8 @@ Each layer only calls the one below it. `src/config.py` is the single place sett
 - `tests/test_repositories.py`: repositories against a temporary SQLite file.
 
 ## Known gaps
+- **ID formats differ from the contract on purpose.** The path and evidence patterns in `src/api/schemas.py` match our `bank.db` (`CUS001`, `ACC001`, `CMP001`) instead of the contract's (`C0096`, `A00061`, `CP00057`).
+- **Account statuses differ from the contract on purpose.** `AccountSummary.status` accepts our `bank.db` values (`ACTIVE`, `RESTRICTED`, `CLOSED`) instead of the contract's (`Active`, `Restricted`, `Closed`).
 - The ORM models don't match the repositories yet (`date_closed`, history IDs, `changed_by_role`); two strict xfail tests track this.
 - `docs/database/bank.db` is the Week 2 data, not the seeded contract data.
 - `deps.py` is a stand-in for the course starter.

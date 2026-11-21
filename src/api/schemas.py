@@ -9,10 +9,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from src.domain.models import Category, Channel, ComplaintStatus, Priority
 
-CUSTOMER_ID = r"^C[0-9]{4}$"
-ACCOUNT_ID = r"^A[0-9]{5}$"
-COMPLAINT_ID = r"^CP[0-9]{5}$"
-EVIDENCE_REF = (r"^(CP[0-9]{5}|C[0-9]{4}|A[0-9]{5}|(KB-[0-9]{3}|BUL-[0-9]{4}-[0-9]{2})#c[0-9]{3}"
+CUSTOMER_ID = r"^CUS[0-9]{3}$"
+ACCOUNT_ID = r"^ACC[0-9]{3}$"
+COMPLAINT_ID = r"^CMP[0-9]{3}$"
+EVIDENCE_REF = (r"^(CMP[0-9]{3}|CUS[0-9]{3}|ACC[0-9]{3}|(KB-[0-9]{3}|BUL-[0-9]{4}-[0-9]{2})#c[0-9]{3}"
                 r"|NOTE-[0-9]{6}|APR-[0-9]{6})$")
 HISTORY_ID = r"^H[0-9]{5}$"
 SERVICE_REQUEST_ID = r"^SR[0-9]{5}$"
@@ -42,7 +42,7 @@ class AccountSummary(Strict):
     account_id: str
     customer_id: str
     account_type: Literal["Chequing", "Savings", "Credit Card", "Mortgage"]
-    status: Literal["Active", "Restricted", "Closed"]
+    status: Literal["ACTIVE","RESTRICTED","CLOSED"]
 
 
 class AccountList(Strict):

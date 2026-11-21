@@ -18,7 +18,7 @@ class Settings:
     db_host: str = "127.0.0.1"
     db_port: int = 5432
     db_name: str = "complaints_training"
-    db_path: str = "docs/database/bank.db"   # our SQLite file
+    db_path: str = "docs/database/bank.db"   #SQLite file
     log_level: str = "INFO"
 
 

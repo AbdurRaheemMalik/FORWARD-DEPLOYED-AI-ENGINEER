@@ -5,7 +5,7 @@ from src.api.deps import Actor, get_actor, get_service
 from src.api.schemas import CUSTOMER_ID, AccountList, Customer
 
 router = APIRouter(prefix="/customers", tags=["Read tools"])
-CustomerId = Path(pattern=CUSTOMER_ID, examples=["C0096"])
+CustomerId = Path(pattern=CUSTOMER_ID, examples=["CUS001"])
 
 
 @router.get("/{customer_id}", response_model=Customer, operation_id="get_customer")

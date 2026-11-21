@@ -7,7 +7,7 @@ from src.api.schemas import (COMPLAINT_ID, CloseComplaintRequest, CloseComplaint
 
 router = APIRouter(prefix="/complaints")
 
-ComplaintId = Path(pattern=COMPLAINT_ID, examples=["CP00057"])
+ComplaintId = Path(pattern=COMPLAINT_ID, examples=["CMP001"])
 
 
 @router.get("/{complaint_id}", response_model=Complaint, operation_id="get_complaint",
