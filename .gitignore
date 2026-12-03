@@ -237,3 +237,9 @@ npm-debug.log*
 .vscode/
 .idea/
 .DS_Store
+
+# Course materials (Exercise 4.2.1 source pack): never commit
+data/raw/
+
+# Chroma vector index (Exercise 4.3.1): rebuilt by python -m src.rag.embedding_service; holds course text
+chroma_db/

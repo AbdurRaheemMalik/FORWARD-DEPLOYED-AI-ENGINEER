@@ -1,4 +1,4 @@
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 from src.model.complaint import Complaint
 
@@ -15,10 +15,32 @@ class ComplaintRepository:
             .order_by(Complaint.received_at, Complaint.complaint_id)
         )
         return list(self._session.scalars(stmt))
+    def find(self, category=None, status=None, limit=20):
+        """Complaints, oldest first, optionally filtered by category and status."""
+        stmt = select(Complaint).order_by(Complaint.received_at, Complaint.complaint_id).limit(limit)
+        if category:
+            stmt = stmt.where(Complaint.category == category)
+        if status:
+            stmt = stmt.where(Complaint.status == status)
+        return list(self._session.scalars(stmt))
     def create(self, complaint):
         self._session.add(complaint)
         self._session.flush()
         return complaint
+    def next_id(self):
+        """'CMP' + (highest number + 1), three digits: CMP121 after CMP120."""
+        highest = self._session.scalar(select(func.max(Complaint.complaint_id)))
+        number = int(highest[3:]) + 1 if highest else 1
+        return f"CMP{number:03d}"
+    def add(self, customer_id, account_id, channel, category, priority, complaint_text, received_at):
+        """Insert a new Open complaint with next_id() and return its complaint_id."""
+        complaint_id = self.next_id()
+        self._session.add(Complaint(complaint_id=complaint_id, customer_id=customer_id,
+                                    account_id=account_id, channel=channel, category=category,
+                                    priority=priority, complaint_text=complaint_text,
+                                    status="Open", received_at=received_at, date_closed=None))
+        self._session.flush()
+        return complaint_id
     def update_status(self, complaint_id, status, date_closed=None):
         """Set status and date_closed (a date for Closed, None otherwise). Returns the row count."""
         stmt = (

@@ -23,8 +23,6 @@ class NotFound(DomainError):
     """Base for every 'not found' error, so callers can catch them all with one except."""
     code = "NOT_FOUND"
     http_status = 404
-
-
 # Contract v2.2.0 has one code for every missing record: NOT_FOUND.
 class CustomerNotFound(NotFound):
     pass
@@ -32,6 +30,14 @@ class CustomerNotFound(NotFound):
 
 class ComplaintNotFound(NotFound):
     pass
+
+
+# ---------- 422: a request that is well-formed but refers to the wrong record ----------
+
+class AccountNotOwned(DomainError):
+    """create_complaint: the account does not belong to the customer."""
+    code = "VALIDATION_ERROR"
+    http_status = 422
 
 
 # ---------- business-rule errors ----------

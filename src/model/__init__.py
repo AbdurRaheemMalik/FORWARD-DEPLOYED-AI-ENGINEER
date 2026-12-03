@@ -6,4 +6,5 @@ from .customer import Customer
 from .employee import Employee
 from .complaint_status_history import ComplaintStatusHistory
 
-__all__ = ["Base", "Customer", "Account", "Complaint", "Employee", "ComplaintStatusHistory"]
+__all__ = ["Base", "Customer", "Account", "Complaint", "Employee", "ComplaintStatusHistory","ServiceRequest"]
+

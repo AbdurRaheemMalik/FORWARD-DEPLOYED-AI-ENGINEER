@@ -11,6 +11,11 @@ except ImportError:
     pass
 
 
+# The app runs on the contract-shaped database (python -m src.data.seed_database --reset),
+# not the Week 2 bank.db, whose columns and status names predate contract v2.2.0.
+DEFAULT_DB_PATH = "docs/database/contract_seed.db"
+
+
 @dataclass(frozen=True)
 class Settings:
     app_name: str = "Complaint Resolution Assistant API"
@@ -18,7 +23,7 @@ class Settings:
     db_host: str = "127.0.0.1"
     db_port: int = 5432
     db_name: str = "complaints_training"
-    db_path: str = "docs/database/bank.db"   #SQLite file
+    db_path: str = DEFAULT_DB_PATH   # SQLite file
     log_level: str = "INFO"
 
 
@@ -27,6 +32,6 @@ def get_settings():
         db_host=os.getenv("DB_HOST", "127.0.0.1"),
         db_port=int(os.getenv("DB_PORT", "5432")),
         db_name=os.getenv("DB_NAME", "complaints_training"),
-        db_path=os.getenv("DB_PATH", "docs/database/bank.db"),
+        db_path=os.getenv("DB_PATH", DEFAULT_DB_PATH),
         log_level=os.getenv("LOG_LEVEL", "INFO"),
     )

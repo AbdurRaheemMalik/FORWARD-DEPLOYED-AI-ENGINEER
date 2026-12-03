@@ -1,12 +1,14 @@
-import os
 from contextlib import contextmanager
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
+from src.config import get_settings
+
 
 class DatabaseManager:
     def __init__(self, url: str | None = None):
-        url = url or f"sqlite:///{os.getenv('DB_PATH', 'docs/database/bank.db')}"
+        # Default: settings.db_path (contract_seed.db unless DB_PATH says otherwise).
+        url = url or f"sqlite:///{get_settings().db_path}"
         self.engine = create_engine(url)
         event.listen(self.engine, "connect",
                      lambda conn, _: conn.execute("PRAGMA foreign_keys = ON"))

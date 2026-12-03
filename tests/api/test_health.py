@@ -28,8 +28,9 @@ def test_ready_is_503_when_database_is_down_but_live_still_answers():
 
     response = client.get("/health/ready")
     assert response.status_code == 503
+    correlation_id = response.headers["X-Correlation-Id"]   # 3.3.2: no longer empty
     assert response.json() == {"error": {"code": "DEPENDENCY_UNAVAILABLE",
                                          "message": "Complaint database unavailable.",
-                                         "correlation_id": "", "retryable": True}}
+                                         "correlation_id": correlation_id, "retryable": True}}
 
     assert client.get("/health/live").status_code == 200

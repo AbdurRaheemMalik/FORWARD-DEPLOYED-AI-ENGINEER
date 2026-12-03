@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, Path
 
 from src.api.deps import Actor, get_actor, get_service
 from src.api.schemas import (COMPLAINT_ID, CloseComplaintRequest, CloseComplaintResult, Complaint,
+                             ComplaintCreate,
                              StatusUpdateRequest, StatusUpdateResult)
 
 router = APIRouter(prefix="/complaints")
@@ -31,3 +32,13 @@ def close_complaint(body: CloseComplaintRequest, complaint_id: str = ComplaintId
                     actor: Actor = Depends(get_actor), service=Depends(get_service)):
     return service.close(complaint_id, body.resolution.compensation_cad,
                          role=actor.role, actor_id=actor.actor_id)
+
+# NOT IN CONTRACT v2.2.0: it removed POST /complaints, because complaints come from an
+# upstream system. Kept for local demos; the server assigns the id and starts it as Open.
+@router.post("", response_model=Complaint, status_code=201, operation_id="create_complaint",
+             tags=["Case actions"])
+def create_complaint(body: ComplaintCreate, actor: Actor = Depends(get_actor),
+                     service=Depends(get_service)):
+    return service.create_complaint(body.customer_id, body.account_id, body.channel, body.category,
+                                    body.priority, body.complaint_text,
+                                    role=actor.role, actor_id=actor.actor_id)

@@ -79,3 +79,37 @@ def test_open_complaint_cannot_be_closed(client):
     })
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "INVALID_TRANSITION"
+
+
+# ---------- create_complaint (NOT in contract v2.2.0) ----------
+
+NEW_COMPLAINT = {"customer_id": "CUS001", "account_id": "ACC001", "channel": "Web",
+                 "category": "Fees", "complaint_text": "Charged a fee twice this month."}
+
+
+def test_create_complaint_starts_open_with_one_history_row(client):
+    response = client.post("/complaints", headers=ANALYST, json=NEW_COMPLAINT)
+    assert response.status_code == 201
+    body = response.json()
+    assert body["complaint_id"] == "CMP006"          # next after the five fakes
+    assert (body["status"], body["priority"], body["date_closed"]) == ("Open", "Medium", None)
+    assert [(h["old_status"], h["new_status"]) for h in body["history"]] == [(None, "Open")]
+    assert client.get("/complaints/CMP006", headers=ANALYST).status_code == 200
+
+
+def test_create_complaint_for_unknown_customer_is_404(client):
+    response = client.post("/complaints", headers=ANALYST, json={**NEW_COMPLAINT, "customer_id": "CUS999"})
+    assert response.status_code == 404
+
+
+def test_create_complaint_with_someone_elses_account_is_422(client, store):
+    store.accounts["ACC002"] = {"account_id": "ACC002", "customer_id": "CUS002",
+                                "account_type": "Chequing", "status": "ACTIVE"}
+    response = client.post("/complaints", headers=ANALYST, json={**NEW_COMPLAINT, "account_id": "ACC002"})
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == "account_id"
+
+
+def test_create_complaint_cannot_set_its_own_status(client):
+    response = client.post("/complaints", headers=ANALYST, json={**NEW_COMPLAINT, "status": "Closed"})
+    assert response.status_code == 422

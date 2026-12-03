@@ -43,6 +43,14 @@ def test_list_complaints_for_customer_in_date_order(db):
         assert [c.complaint_id for c in complaints] == ["CMP1", "CMP2"]
 
 
+def test_find_complaints_by_category_and_status(db):
+    with db.transaction() as session:
+        repo = ComplaintRepository(session)
+        assert [c.complaint_id for c in repo.find(category="Fee Dispute")] == ["CMP1"]
+        assert [c.complaint_id for c in repo.find(status="OPEN", limit=1)] == ["CMP1"]
+        assert repo.find(category="Fee Dispute", status="CLOSED") == []
+
+
 def test_complaint_without_account_is_returned(db):
     with db.transaction() as session:
         assert ComplaintRepository(session).get_by_id("CMP2").account_id is None
@@ -116,16 +124,20 @@ def test_session_is_closed_after_error(db, monkeypatch):
     assert not opened[0].in_transaction()
 
 
-# ---------- known model mismatches (fail until the models match the seeded database) ----------
+# ---------- writes (models match the contract-shaped database since 3.3.1) ----------
 
-@pytest.mark.xfail(strict=True, reason="Complaint model has no date_closed column")
 def test_update_status_sets_status(db):
     with db.transaction() as session:
         assert ComplaintRepository(session).update_status("CMP1", "In Review") == 1
+    with db.transaction() as session:
+        assert ComplaintRepository(session).get_by_id("CMP1").status == "In Review"
 
 
-@pytest.mark.xfail(strict=True, reason="History model has no changed_by_role and uses integer ids, "
-                                       "but HistoryRepository expects 'H00001'-style ids")
+def test_update_status_on_missing_complaint_changes_nothing(db):
+    with db.transaction() as session:
+        assert ComplaintRepository(session).update_status("NOPE", "In Review") == 0
+
+
 def test_history_add_and_read_back(db):
     with db.transaction() as session:
         repo = HistoryRepository(session)

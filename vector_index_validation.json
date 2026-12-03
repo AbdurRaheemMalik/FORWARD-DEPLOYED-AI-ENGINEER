@@ -1,0 +1,14 @@
+{
+  "chunks": 166,
+  "vectors": 166,
+  "dimensions": [
+    3072
+  ],
+  "records_missing_metadata": [],
+  "acceptance_tests": {
+    "vector_count_matches_chunks": true,
+    "all_vectors_have_source_id": true,
+    "rebuild_has_no_duplicates": true
+  },
+  "passed": true
+}

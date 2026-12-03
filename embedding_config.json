@@ -1,0 +1,8 @@
+{
+  "api": "the AI API: endpoint and key come only from .env (AI_API_BASE_URL, AI_API_KEY)",
+  "embedding_model": "from .env (AI_EMBEDDING_MODEL)",
+  "dimensions": null,
+  "batch_size": 32,
+  "normalize": true,
+  "secrets": "never in this file; .env only"
+}

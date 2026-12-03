@@ -69,9 +69,20 @@ class FakeComplaints:
     def get_by_id(self, complaint_id):
         row = self.s.complaints.get(complaint_id)
         return dict(row) if row else None
+    def find(self, category=None, status=None, limit=20):
+        rows = [dict(c) for _, c in sorted(self.s.complaints.items())
+                if (not category or c["category"] == category) and (not status or c["status"] == status)]
+        return rows[:limit]
     def update_status(self, complaint_id, status, date_closed=None):
         self.s.complaints[complaint_id].update(status=status, date_closed=date_closed)
         return 1
+    def add(self, customer_id, account_id, channel, category, priority, complaint_text, received_at):
+        complaint_id = f"CMP{max(int(c[3:]) for c in self.s.complaints) + 1:03d}"
+        self.s.complaints[complaint_id] = {
+            "complaint_id": complaint_id, "customer_id": customer_id, "account_id": account_id,
+            "channel": channel, "category": category, "priority": priority, "status": "Open",
+            "date_opened": received_at.date(), "date_closed": None}
+        return complaint_id
 
 
 class FakeHistory:

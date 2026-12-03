@@ -1,0 +1,83 @@
+{
+  "run_at": "2026-11-25T12:03:20+00:00",
+  "counts": {
+    "accepted": 13,
+    "rejected": 1,
+    "warnings": 0
+  },
+  "accepted": [
+    {
+      "source_id": "KB-001",
+      "version": "3.0",
+      "checksum": "e36cd02d5ca9161a8da428666f386bf51f05579b3d7657ea407f01d88c6f859f"
+    },
+    {
+      "source_id": "KB-002",
+      "version": "2.1",
+      "checksum": "ac281cb6e47c15460cb1789aea38bbd776eb544ea15e63f62197aa787b722bb1"
+    },
+    {
+      "source_id": "KB-003",
+      "version": "2.0",
+      "checksum": "09198c23088a92e7ef08ca9eaccda607cddf939aa7a1e3d0cacc191cc4783d08"
+    },
+    {
+      "source_id": "KB-004",
+      "version": "2.0",
+      "checksum": "3e51238778a5af282dfc2a058f8667423fb5def50c1c7cc1375ffd8bd42b5076"
+    },
+    {
+      "source_id": "KB-005",
+      "version": "2.0",
+      "checksum": "443a7ba261e35adc07d5c034739b35b9a2c53af6043dd7fbdc07e781b04cf1f3"
+    },
+    {
+      "source_id": "KB-006",
+      "version": "2.0",
+      "checksum": "d7435c51f6c054c2c2b917b58177b45a0401f9812d1c4da724bbaff4a858f68e"
+    },
+    {
+      "source_id": "KB-007",
+      "version": "2.0",
+      "checksum": "5b59515740e1c7ba6468840fec5fe9847e787516d7d6af8f27bb14fa914b6877"
+    },
+    {
+      "source_id": "KB-008",
+      "version": "2.0",
+      "checksum": "9684735137dcf013b7718ff153497492982c6fc82d1886d1f98e3d7f3dce8536"
+    },
+    {
+      "source_id": "KB-009",
+      "version": "1.0",
+      "checksum": "394c7da327959ec521aae9d6e5bd98acd61e05837c804fdcb078586c83197ac2"
+    },
+    {
+      "source_id": "KB-010",
+      "version": "1.0",
+      "checksum": "6234d8a93bec80d3252ade7a322e8411b9bcf56f7d28ab81c1c18fbc5f1d5103"
+    },
+    {
+      "source_id": "BUL-2026-01",
+      "version": "1.0",
+      "checksum": "e86d93ce2d906d01608b4a7a82e750bbca503ccc30651bce0b53e71cee18cfc3"
+    },
+    {
+      "source_id": "BUL-2026-02",
+      "version": "1.0",
+      "checksum": "9d24de1ef72cc387ece05cffca73853fe09bcb4e2f0d35c65fe0f29e0508a76c"
+    },
+    {
+      "source_id": "KB-001-OLD",
+      "version": "1.4",
+      "checksum": "b8f9c72dca03665127039884bebb16507851740f0dfc737555b30152fba11327"
+    }
+  ],
+  "rejected": [
+    {
+      "source_id": null,
+      "file": "05_Manifests_and_Guides/Knowledge_Base_Content_Map_and_Retrieval_Guide.docx",
+      "reason": "unlisted file: not in knowledge_base_manifest.csv. Add it to the manifest to ingest it."
+    }
+  ],
+  "warnings": []
+}

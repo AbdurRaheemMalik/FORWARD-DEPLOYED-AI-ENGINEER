@@ -1,5 +1,5 @@
-from datetime import datetime
-from sqlalchemy import DateTime, ForeignKey, String, Text
+from datetime import date, datetime
+from sqlalchemy import Date, DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 from .base import Base
 
@@ -16,3 +16,5 @@ class Complaint(Base):
     status: Mapped[str] = mapped_column(String, nullable=False)
     received_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     assigned_analyst_id: Mapped[str | None] = mapped_column(ForeignKey("employee.employee_id"))
+    # Set by close (contract: date_closed); None while the complaint is not Closed.
+    date_closed: Mapped[date | None] = mapped_column(Date)

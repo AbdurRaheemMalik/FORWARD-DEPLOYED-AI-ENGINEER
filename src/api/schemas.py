@@ -23,6 +23,52 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")   # unknown fields -> 422 VALIDATION_ERROR
 
 
+# ---------- T-004 search_policy (POST /policy/query) ----------
+
+DocumentType = Literal["Policy", "Playbook", "Guide", "FAQ", "Casebook", "Bulletin"]
+
+
+class PolicyFilters(Strict):
+    document_type: Optional[List[DocumentType]] = None
+    source_ids: Optional[List[str]] = None
+    effective_on: Optional[date] = None
+
+
+class PolicyQueryRequest(Strict):
+    query: str = Field(min_length=3, max_length=500, pattern=r"\S")   # \S: not only spaces
+    top_k: int = Field(5, ge=1, le=10)
+    filters: Optional[PolicyFilters] = None
+    complaint_id: Optional[str] = Field(None, pattern=COMPLAINT_ID)   # CL-09: project format
+
+
+class PolicyEvidence(BaseModel):
+    # Not Strict: the stored metadata has more fields (category, filename, checksum...),
+    # and the default "ignore" drops them, so only these contract fields are returned.
+    evidence_ref: str = Field(pattern=EVIDENCE_REF)
+    source_id: str
+    title: str
+    document_type: Optional[str] = None
+    version: str
+    effective_date: date
+    access_label: Literal["Internal", "Restricted"]
+    chunk_id: str
+    text: str
+    score: float = Field(ge=0, le=1)
+
+
+class FilteredOut(Strict):
+    superseded: int
+    access_denied: int
+
+
+class PolicyQueryResponse(Strict):
+    query: str
+    evidence_status: Literal["sufficient", "insufficient_evidence", "conflicting_evidence"]
+    results: List[PolicyEvidence]
+    conflicts: List[dict]
+    filtered_out: FilteredOut
+
+
 class Customer(Strict):
     customer_id: str
     first_name: str
@@ -84,6 +130,18 @@ class Complaint(Strict):
     disputed_amount_cad: Optional[Decimal] = None
     history: List[StatusHistoryRow]
     linked_service_requests: List[ServiceRequest]
+
+
+# ---------- create_complaint (NOT in contract v2.2.0, which removed POST /complaints) ----------
+
+class ComplaintCreate(Strict):
+    """What the caller supplies. The server sets complaint_id, status (Open) and dates."""
+    customer_id: str = Field(pattern=CUSTOMER_ID)
+    account_id: Optional[str] = Field(default=None, pattern=ACCOUNT_ID)
+    channel: Channel
+    category: Category
+    priority: Priority = Priority.MEDIUM
+    complaint_text: str = Field(min_length=5, max_length=2000)
 
 
 # ---------- T-008 ----------

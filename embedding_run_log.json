@@ -1,0 +1,43 @@
+{
+  "batch_size": 32,
+  "total_duration_ms": 99824,
+  "total_tokens": null,
+  "batches": [
+    {
+      "size": 32,
+      "attempts": 1,
+      "tokens": null,
+      "duration_ms": 1740
+    },
+    {
+      "size": 32,
+      "attempts": 1,
+      "tokens": null,
+      "duration_ms": 1913
+    },
+    {
+      "size": 32,
+      "attempts": 1,
+      "tokens": null,
+      "duration_ms": 1676
+    },
+    {
+      "size": 32,
+      "attempts": 3,
+      "tokens": null,
+      "duration_ms": 92070
+    },
+    {
+      "size": 32,
+      "attempts": 1,
+      "tokens": null,
+      "duration_ms": 1562
+    },
+    {
+      "size": 6,
+      "attempts": 1,
+      "tokens": null,
+      "duration_ms": 686
+    }
+  ]
+}

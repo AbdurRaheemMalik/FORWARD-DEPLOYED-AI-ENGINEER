@@ -1,10 +1,4 @@
 """Actor headers and service dependency (Exercise 3.2.2).
-
-STAND-IN: the brief says to copy Sprint 2/Starters/Week3/src/api/deps.py unchanged.
-That starter was not available locally, so this file implements the same interface
-(Actor, get_actor, get_service, document_actor_headers) from the brief and contract
-v2.2.0. Replace it with the official starter when you have it.
-
 get_actor reads the three headers as OPTIONAL so a missing one gives
 401 UNAUTHENTICATED (our envelope), not FastAPI's 422.
 """

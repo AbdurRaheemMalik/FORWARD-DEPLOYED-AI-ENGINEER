@@ -1,0 +1,446 @@
+[
+  {
+    "case": {
+      "case_id": "RET-001",
+      "query": "What cases need immediate escalation?",
+      "filter": {
+        "access_label": "Restricted"
+      },
+      "expected_source_ids": [
+        "KB-002"
+      ]
+    },
+    "baseline_expected_source_rank": 1,
+    "baseline": [
+      {
+        "evidence_ref": "KB-002#c004",
+        "score": 0.7638,
+        "metadata": {
+          "sequence": 4,
+          "checksum": "ac281cb6e47c15460cb1789aea38bbd776eb544ea15e63f62197aa787b722bb1",
+          "document_type": "Policy",
+          "title": "Escalation, Approval and Decision Authority Standard",
+          "filename": "01_Current_Approved_Policies/KB-002_Escalation_Approval_and_Decision_Authority_Standard.docx",
+          "access_label": "Restricted",
+          "version": "2.1",
+          "section_title": "4. Specialist Escalation Triggers",
+          "effective_date": "2026-02-15",
+          "category": "General",
+          "chunk_id": "c004",
+          "source_id": "KB-002",
+          "status": "Approved",
+          "ingestion_date": "2026-11-25"
+        }
+      },
+      {
+        "evidence_ref": "KB-006#c006",
+        "score": 0.7304,
+        "metadata": {
+          "document_type": "Playbook",
+          "sequence": 6,
+          "source_id": "KB-006",
+          "filename": "02_Operational_Playbooks/KB-006_Mortgage_Servicing_Complaint_Investigation_Playbook.docx",
+          "effective_date": "2026-04-15",
+          "version": "2.0",
+          "chunk_id": "c006",
+          "category": "Mortgage Servicing",
+          "status": "Approved",
+          "section_title": "6. Escalation and Redress",
+          "access_label": "Internal",
+          "ingestion_date": "2026-11-25",
+          "title": "Mortgage Servicing Complaint Investigation Playbook",
+          "checksum": "d7435c51f6c054c2c2b917b58177b45a0401f9812d1c4da724bbaff4a858f68e"
+        }
+      },
+      {
+        "evidence_ref": "KB-002#c007",
+        "score": 0.7244,
+        "metadata": {
+          "section_title": "7. Boundary Examples",
+          "filename": "01_Current_Approved_Policies/KB-002_Escalation_Approval_and_Decision_Authority_Standard.docx",
+          "effective_date": "2026-02-15",
+          "sequence": 7,
+          "status": "Approved",
+          "chunk_id": "c007",
+          "source_id": "KB-002",
+          "version": "2.1",
+          "document_type": "Policy",
+          "ingestion_date": "2026-11-25",
+          "access_label": "Restricted",
+          "category": "General",
+          "title": "Escalation, Approval and Decision Authority Standard",
+          "checksum": "ac281cb6e47c15460cb1789aea38bbd776eb544ea15e63f62197aa787b722bb1"
+        }
+      },
+      {
+        "evidence_ref": "KB-001#c006",
+        "score": 0.7171,
+        "metadata": {
+          "filename": "01_Current_Approved_Policies/KB-001_Enterprise_Complaint_Management_Policy.docx",
+          "source_id": "KB-001",
+          "section_title": "6. Triage and Classification",
+          "version": "3.0",
+          "sequence": 6,
+          "status": "Approved",
+          "effective_date": "2026-01-01",
+          "title": "Enterprise Complaint Management Policy",
+          "category": "General",
+          "checksum": "e36cd02d5ca9161a8da428666f386bf51f05579b3d7657ea407f01d88c6f859f",
+          "access_label": "Internal",
+          "chunk_id": "c006",
+          "document_type": "Policy",
+          "ingestion_date": "2026-11-25"
+        }
+      },
+      {
+        "evidence_ref": "KB-010#c010",
+        "score": 0.7128,
+        "metadata": {
+          "checksum": "6234d8a93bec80d3252ade7a322e8411b9bcf56f7d28ab81c1c18fbc5f1d5103",
+          "ingestion_date": "2026-11-25",
+          "source_id": "KB-010",
+          "effective_date": "2026-06-15",
+          "sequence": 10,
+          "category": "General",
+          "document_type": "Casebook",
+          "access_label": "Internal",
+          "chunk_id": "c010",
+          "title": "Historical Complaint Casebook",
+          "status": "Approved",
+          "version": "1.0",
+          "section_title": "HCASE-009 — Compensation CAD 10,000.01",
+          "filename": "03_Knowledge_Articles_and_FAQ/KB-010_Historical_Complaint_Casebook.docx"
+        }
+      }
+    ],
+    "reranked_expected_source_rank": 1,
+    "reranked": [
+      {
+        "evidence_ref": "KB-002#c004",
+        "score": 0.7638,
+        "metadata": {
+          "category": "General",
+          "status": "Approved",
+          "version": "2.1",
+          "effective_date": "2026-02-15",
+          "ingestion_date": "2026-11-25",
+          "sequence": 4,
+          "chunk_id": "c004",
+          "document_type": "Policy",
+          "title": "Escalation, Approval and Decision Authority Standard",
+          "section_title": "4. Specialist Escalation Triggers",
+          "checksum": "ac281cb6e47c15460cb1789aea38bbd776eb544ea15e63f62197aa787b722bb1",
+          "source_id": "KB-002",
+          "filename": "01_Current_Approved_Policies/KB-002_Escalation_Approval_and_Decision_Authority_Standard.docx",
+          "access_label": "Restricted"
+        },
+        "rerank_score": 0.5819
+      },
+      {
+        "evidence_ref": "KB-006#c006",
+        "score": 0.7304,
+        "metadata": {
+          "status": "Approved",
+          "ingestion_date": "2026-11-25",
+          "version": "2.0",
+          "filename": "02_Operational_Playbooks/KB-006_Mortgage_Servicing_Complaint_Investigation_Playbook.docx",
+          "section_title": "6. Escalation and Redress",
+          "document_type": "Playbook",
+          "checksum": "d7435c51f6c054c2c2b917b58177b45a0401f9812d1c4da724bbaff4a858f68e",
+          "source_id": "KB-006",
+          "access_label": "Internal",
+          "sequence": 6,
+          "title": "Mortgage Servicing Complaint Investigation Playbook",
+          "category": "Mortgage Servicing",
+          "effective_date": "2026-04-15",
+          "chunk_id": "c006"
+        },
+        "rerank_score": 0.4652
+      },
+      {
+        "evidence_ref": "KB-002#c007",
+        "score": 0.7244,
+        "metadata": {
+          "category": "General",
+          "ingestion_date": "2026-11-25",
+          "chunk_id": "c007",
+          "checksum": "ac281cb6e47c15460cb1789aea38bbd776eb544ea15e63f62197aa787b722bb1",
+          "version": "2.1",
+          "source_id": "KB-002",
+          "status": "Approved",
+          "access_label": "Restricted",
+          "title": "Escalation, Approval and Decision Authority Standard",
+          "section_title": "7. Boundary Examples",
+          "filename": "01_Current_Approved_Policies/KB-002_Escalation_Approval_and_Decision_Authority_Standard.docx",
+          "effective_date": "2026-02-15",
+          "sequence": 7,
+          "document_type": "Policy"
+        },
+        "rerank_score": 0.4622
+      },
+      {
+        "evidence_ref": "KB-010#c010",
+        "score": 0.7128,
+        "metadata": {
+          "status": "Approved",
+          "effective_date": "2026-06-15",
+          "source_id": "KB-010",
+          "filename": "03_Knowledge_Articles_and_FAQ/KB-010_Historical_Complaint_Casebook.docx",
+          "checksum": "6234d8a93bec80d3252ade7a322e8411b9bcf56f7d28ab81c1c18fbc5f1d5103",
+          "chunk_id": "c010",
+          "document_type": "Casebook",
+          "section_title": "HCASE-009 — Compensation CAD 10,000.01",
+          "sequence": 10,
+          "version": "1.0",
+          "access_label": "Internal",
+          "category": "General",
+          "title": "Historical Complaint Casebook",
+          "ingestion_date": "2026-11-25"
+        },
+        "rerank_score": 0.4564
+      },
+      {
+        "evidence_ref": "KB-010#c020",
+        "score": 0.7128,
+        "metadata": {
+          "checksum": "6234d8a93bec80d3252ade7a322e8411b9bcf56f7d28ab81c1c18fbc5f1d5103",
+          "filename": "03_Knowledge_Articles_and_FAQ/KB-010_Historical_Complaint_Casebook.docx",
+          "category": "General",
+          "section_title": "HCASE-019 — Compensation CAD 10,000.01",
+          "access_label": "Internal",
+          "title": "Historical Complaint Casebook",
+          "chunk_id": "c020",
+          "sequence": 20,
+          "ingestion_date": "2026-11-25",
+          "document_type": "Casebook",
+          "effective_date": "2026-06-15",
+          "source_id": "KB-010",
+          "version": "1.0",
+          "status": "Approved"
+        },
+        "rerank_score": 0.4564
+      }
+    ]
+  },
+  {
+    "case": {
+      "case_id": "RET-002",
+      "query": "How should a disputed fee be investigated?",
+      "filter": {},
+      "expected_source_ids": [
+        "KB-003"
+      ]
+    },
+    "baseline_expected_source_rank": 1,
+    "baseline": [
+      {
+        "evidence_ref": "KB-003#c003",
+        "score": 0.8168,
+        "metadata": {
+          "section_title": "3. Investigation Sequence",
+          "source_id": "KB-003",
+          "checksum": "09198c23088a92e7ef08ca9eaccda607cddf939aa7a1e3d0cacc191cc4783d08",
+          "document_type": "Playbook",
+          "ingestion_date": "2026-11-25",
+          "sequence": 3,
+          "category": "Fees",
+          "access_label": "Internal",
+          "version": "2.0",
+          "status": "Approved",
+          "chunk_id": "c003",
+          "title": "Fee, Charge and Interest Complaint Playbook",
+          "effective_date": "2026-03-01",
+          "filename": "02_Operational_Playbooks/KB-003_Fee_Charge_and_Interest_Complaint_Playbook.docx"
+        }
+      },
+      {
+        "evidence_ref": "KB-003#c004",
+        "score": 0.8085,
+        "metadata": {
+          "sequence": 4,
+          "document_type": "Playbook",
+          "version": "2.0",
+          "title": "Fee, Charge and Interest Complaint Playbook",
+          "access_label": "Internal",
+          "status": "Approved",
+          "checksum": "09198c23088a92e7ef08ca9eaccda607cddf939aa7a1e3d0cacc191cc4783d08",
+          "category": "Fees",
+          "chunk_id": "c004",
+          "ingestion_date": "2026-11-25",
+          "source_id": "KB-003",
+          "filename": "02_Operational_Playbooks/KB-003_Fee_Charge_and_Interest_Complaint_Playbook.docx",
+          "section_title": "4. Common Root Causes",
+          "effective_date": "2026-03-01"
+        }
+      },
+      {
+        "evidence_ref": "KB-003#c001",
+        "score": 0.7798,
+        "metadata": {
+          "filename": "02_Operational_Playbooks/KB-003_Fee_Charge_and_Interest_Complaint_Playbook.docx",
+          "section_title": "1. Scope and Complaint Types",
+          "effective_date": "2026-03-01",
+          "document_type": "Playbook",
+          "version": "2.0",
+          "source_id": "KB-003",
+          "title": "Fee, Charge and Interest Complaint Playbook",
+          "access_label": "Internal",
+          "ingestion_date": "2026-11-25",
+          "category": "Fees",
+          "checksum": "09198c23088a92e7ef08ca9eaccda607cddf939aa7a1e3d0cacc191cc4783d08",
+          "chunk_id": "c001",
+          "sequence": 1,
+          "status": "Approved"
+        }
+      },
+      {
+        "evidence_ref": "KB-003#c008",
+        "score": 0.7756,
+        "metadata": {
+          "title": "Fee, Charge and Interest Complaint Playbook",
+          "sequence": 8,
+          "chunk_id": "c008",
+          "ingestion_date": "2026-11-25",
+          "access_label": "Internal",
+          "section_title": "FEE-01 — Duplicate monthly fee",
+          "status": "Approved",
+          "category": "Fees",
+          "document_type": "Playbook",
+          "source_id": "KB-003",
+          "version": "2.0",
+          "effective_date": "2026-03-01",
+          "filename": "02_Operational_Playbooks/KB-003_Fee_Charge_and_Interest_Complaint_Playbook.docx",
+          "checksum": "09198c23088a92e7ef08ca9eaccda607cddf939aa7a1e3d0cacc191cc4783d08"
+        }
+      },
+      {
+        "evidence_ref": "KB-010#c008",
+        "score": 0.7747,
+        "metadata": {
+          "source_id": "KB-010",
+          "status": "Approved",
+          "version": "1.0",
+          "filename": "03_Knowledge_Articles_and_FAQ/KB-010_Historical_Complaint_Casebook.docx",
+          "checksum": "6234d8a93bec80d3252ade7a322e8411b9bcf56f7d28ab81c1c18fbc5f1d5103",
+          "category": "General",
+          "title": "Historical Complaint Casebook",
+          "ingestion_date": "2026-11-25",
+          "sequence": 8,
+          "chunk_id": "c008",
+          "effective_date": "2026-06-15",
+          "section_title": "HCASE-007 — Fee complaint with missing amount",
+          "document_type": "Casebook",
+          "access_label": "Internal"
+        }
+      }
+    ],
+    "reranked_expected_source_rank": 4,
+    "reranked": [
+      {
+        "evidence_ref": "KB-006#c004",
+        "score": 0.7743,
+        "metadata": {
+          "title": "Mortgage Servicing Complaint Investigation Playbook",
+          "access_label": "Internal",
+          "document_type": "Playbook",
+          "ingestion_date": "2026-11-25",
+          "category": "Mortgage Servicing",
+          "source_id": "KB-006",
+          "status": "Approved",
+          "section_title": "4. Statement and Servicing Concerns",
+          "filename": "02_Operational_Playbooks/KB-006_Mortgage_Servicing_Complaint_Investigation_Playbook.docx",
+          "chunk_id": "c004",
+          "sequence": 4,
+          "effective_date": "2026-04-15",
+          "checksum": "d7435c51f6c054c2c2b917b58177b45a0401f9812d1c4da724bbaff4a858f68e",
+          "version": "2.0"
+        },
+        "rerank_score": 0.5538
+      },
+      {
+        "evidence_ref": "KB-006#c002",
+        "score": 0.7085,
+        "metadata": {
+          "category": "Mortgage Servicing",
+          "effective_date": "2026-04-15",
+          "title": "Mortgage Servicing Complaint Investigation Playbook",
+          "filename": "02_Operational_Playbooks/KB-006_Mortgage_Servicing_Complaint_Investigation_Playbook.docx",
+          "sequence": 2,
+          "status": "Approved",
+          "source_id": "KB-006",
+          "version": "2.0",
+          "ingestion_date": "2026-11-25",
+          "checksum": "d7435c51f6c054c2c2b917b58177b45a0401f9812d1c4da724bbaff4a858f68e",
+          "access_label": "Internal",
+          "section_title": "2. Required Evidence",
+          "document_type": "Playbook",
+          "chunk_id": "c002"
+        },
+        "rerank_score": 0.5209
+      },
+      {
+        "evidence_ref": "BUL-2026-01#c002",
+        "score": 0.7059,
+        "metadata": {
+          "section_title": "Clarifications",
+          "checksum": "e86d93ce2d906d01608b4a7a82e750bbca503ccc30651bce0b53e71cee18cfc3",
+          "title": "Operational Bulletin: Approval Threshold Clarification",
+          "version": "1.0",
+          "effective_date": "2026-02-20",
+          "ingestion_date": "2026-11-25",
+          "status": "Approved",
+          "access_label": "Internal",
+          "chunk_id": "c002",
+          "filename": "04_Bulletins_and_Versioning/BUL-2026-01_Approval_Threshold_Clarification.docx",
+          "source_id": "BUL-2026-01",
+          "document_type": "Bulletin",
+          "sequence": 2,
+          "category": "General"
+        },
+        "rerank_score": 0.5196
+      },
+      {
+        "evidence_ref": "KB-003#c007",
+        "score": 0.7031,
+        "metadata": {
+          "sequence": 7,
+          "document_type": "Playbook",
+          "access_label": "Internal",
+          "checksum": "09198c23088a92e7ef08ca9eaccda607cddf939aa7a1e3d0cacc191cc4783d08",
+          "ingestion_date": "2026-11-25",
+          "chunk_id": "c007",
+          "source_id": "KB-003",
+          "filename": "02_Operational_Playbooks/KB-003_Fee_Charge_and_Interest_Complaint_Playbook.docx",
+          "title": "Fee, Charge and Interest Complaint Playbook",
+          "section_title": "7. Quality Checks",
+          "status": "Approved",
+          "version": "2.0",
+          "effective_date": "2026-03-01",
+          "category": "Fees"
+        },
+        "rerank_score": 0.5182
+      },
+      {
+        "evidence_ref": "KB-003#c003",
+        "score": 0.8168,
+        "metadata": {
+          "title": "Fee, Charge and Interest Complaint Playbook",
+          "source_id": "KB-003",
+          "status": "Approved",
+          "ingestion_date": "2026-11-25",
+          "access_label": "Internal",
+          "effective_date": "2026-03-01",
+          "section_title": "3. Investigation Sequence",
+          "category": "Fees",
+          "sequence": 3,
+          "checksum": "09198c23088a92e7ef08ca9eaccda607cddf939aa7a1e3d0cacc191cc4783d08",
+          "chunk_id": "c003",
+          "document_type": "Playbook",
+          "version": "2.0",
+          "filename": "02_Operational_Playbooks/KB-003_Fee_Charge_and_Interest_Complaint_Playbook.docx"
+        },
+        "rerank_score": 0.4084
+      }
+    ]
+  }
+]
