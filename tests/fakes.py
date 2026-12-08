@@ -62,6 +62,14 @@ class FakeAccounts:
     def get_for_customer(self, customer_id):
         return sorted((a for a in self.s.accounts.values() if a["customer_id"] == customer_id),
                       key=lambda a: a["account_id"])
+    def get_by_id(self, account_id):
+        row = self.s.accounts.get(account_id)
+        return dict(row) if row else None
+    def update(self, account_id, **fields):
+        if account_id not in self.s.accounts:
+            return 0
+        self.s.accounts[account_id].update(fields)
+        return 1
 
 
 class FakeComplaints:
@@ -69,10 +77,11 @@ class FakeComplaints:
     def get_by_id(self, complaint_id):
         row = self.s.complaints.get(complaint_id)
         return dict(row) if row else None
-    def find(self, category=None, status=None, limit=20):
+    def find(self, category=None, status=None, limit=20, customer_id=None, offset=0):
         rows = [dict(c) for _, c in sorted(self.s.complaints.items())
-                if (not category or c["category"] == category) and (not status or c["status"] == status)]
-        return rows[:limit]
+                if (not category or c["category"] == category) and (not status or c["status"] == status)
+                and (not customer_id or c["customer_id"] == customer_id)]
+        return rows[offset:offset + limit]
     def update_status(self, complaint_id, status, date_closed=None):
         self.s.complaints[complaint_id].update(status=status, date_closed=date_closed)
         return 1

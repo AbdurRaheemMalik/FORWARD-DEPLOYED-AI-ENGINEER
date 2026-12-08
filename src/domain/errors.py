@@ -58,3 +58,15 @@ class ApprovalRequired(DomainError):
     """Compensation is above CAD 1,000.00, so the close needs approval first."""
     code = "APPROVAL_REQUIRED"
     http_status = 409
+
+# ---------- accounts (agent tools; not in contract v2.2.0) ----------
+
+class AccountNotFound(NotFound):
+    pass
+
+
+class AccountActionRefused(DomainError):
+    """A balance change or account deletion that breaks an account rule
+    (zero amount, balance would go negative, account not active or not empty)."""
+    code = "ACCOUNT_ACTION_REFUSED"
+    http_status = 409

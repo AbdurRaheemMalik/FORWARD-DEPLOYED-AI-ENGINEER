@@ -37,6 +37,16 @@ def test_list_accounts_for_customer(db):
         assert [a.account_id for a in accounts] == ["A1"]
 
 
+def test_get_and_update_account(db):
+    with db.transaction() as session:
+        repo = AccountRepository(session)
+        assert repo.update("A1", current_balance=250, status="CLOSED") == 1
+        assert repo.update("NOPE", status="CLOSED") == 0
+    with db.transaction() as session:   # committed
+        account = AccountRepository(session).get_by_id("A1")
+        assert (account.current_balance, account.status) == (250, "CLOSED")
+        assert AccountRepository(session).get_by_id("NOPE") is None
+
 def test_list_complaints_for_customer_in_date_order(db):
     with db.transaction() as session:
         complaints = ComplaintRepository(session).get_for_customer("C1")
@@ -49,6 +59,8 @@ def test_find_complaints_by_category_and_status(db):
         assert [c.complaint_id for c in repo.find(category="Fee Dispute")] == ["CMP1"]
         assert [c.complaint_id for c in repo.find(status="OPEN", limit=1)] == ["CMP1"]
         assert repo.find(category="Fee Dispute", status="CLOSED") == []
+        assert repo.find(customer_id="NOBODY") == []
+        assert repo.find(limit=1, offset=1) != repo.find(limit=1)
 
 
 def test_complaint_without_account_is_returned(db):

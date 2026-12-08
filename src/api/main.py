@@ -1,11 +1,14 @@
 """
 create_app() takes optional db and service objects so tests can pass their own.
+initialize_mcp (the lifespan) starts the two MCP servers (complaint, policy) and the agents; TestClient without `with`
+skips it, so unit tests never start a subprocess.
 """
 import time
 
 from fastapi import FastAPI, Request
 
 from src.data.database_manager import DatabaseManager
+from src.agent.mcp_client import initialize_mcp
 from src.api.deps import document_actor_headers
 from src.api.errors import CORRELATION_HEADER, install_error_handlers, internal_error, new_correlation_id
 from src.api.routers import agent, complaints, customers, health, policy
@@ -17,7 +20,7 @@ from src.services.complaint_service import ComplaintService
 def create_app(db=None, service=None, retrieval=None):
     settings = get_settings()
     configure_logging(settings.log_level)
-    app = FastAPI(title=settings.app_name, version=settings.version)
+    app = FastAPI(title=settings.app_name, version=settings.version, lifespan=initialize_mcp)
     app.state.db = db or DatabaseManager()          # anything with transaction()
     app.state.service = service or ComplaintService(app.state.db)
     app.state.retrieval = retrieval                 # None: built on first /policy call

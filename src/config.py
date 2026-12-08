@@ -25,6 +25,7 @@ class Settings:
     db_name: str = "complaints_training"
     db_path: str = DEFAULT_DB_PATH   # SQLite file
     log_level: str = "INFO"
+    jwt_secret: str = ""             # signs the agent routes' tokens (src/api/auth.py)
 
 
 def get_settings():
@@ -34,4 +35,5 @@ def get_settings():
         db_name=os.getenv("DB_NAME", "complaints_training"),
         db_path=os.getenv("DB_PATH", DEFAULT_DB_PATH),
         log_level=os.getenv("LOG_LEVEL", "INFO"),
+        jwt_secret=os.getenv("JWT_SECRET", ""),
     )

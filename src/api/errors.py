@@ -11,20 +11,24 @@ Every error uses the contract v2.2.0 body, and nothing else:
 | 405  | METHOD_NOT_ALLOWED     | http_error                 |
 | 409  | INVALID_TRANSITION     | domain_error               |
 | 409  | APPROVAL_REQUIRED      | domain_error               |
+| 409  | ACCOUNT_ACTION_REFUSED | domain_error (not in contract: agent account tools) |
 | 422  | VALIDATION_ERROR       | validation_error           |
 | 503  | DEPENDENCY_UNAVAILABLE | database_unavailable       |
 | 503  | DEPENDENCY_UNAVAILABLE | retrieval_unavailable      |
 | 503  | DEPENDENCY_UNAVAILABLE | ai_api_unavailable         |
+| 503  | DEPENDENCY_UNAVAILABLE | mcp_server_unavailable     |
 | 500  | INTERNAL_ERROR         | internal_error             |
 
 No message ever contains str(exc), a stack trace or SQL.
 """
 import uuid
 
+import anyio
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from langchain_google_genai._common import GoogleGenerativeAIError
+from mcp.shared.exceptions import McpError
 from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -109,6 +113,14 @@ def install_error_handlers(app):
         # The agent's chat model (Gemini) failed: unreachable, bad key or rejected request.
         return error_response(request, 503, "DEPENDENCY_UNAVAILABLE", "AI API unavailable.",
                               retryable=True)
+
+    # An MCP server stopped while the app was running: McpError ("Connection closed") for a
+    # call in progress, ClosedResourceError/BrokenResourceError for a call sent afterwards.
+    for mcp_failure in (McpError, anyio.ClosedResourceError, anyio.BrokenResourceError):
+        @app.exception_handler(mcp_failure)
+        async def mcp_server_unavailable(request: Request, exc: Exception):
+            return error_response(request, 503, "DEPENDENCY_UNAVAILABLE",
+                                  "Agent tools (MCP server) unavailable.", retryable=True)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):

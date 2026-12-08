@@ -6,8 +6,8 @@ from src.data.complaint_repository import ComplaintRepository
 from src.data.customer_repository import CustomerRepository
 from src.data.history_repository import HistoryRepository
 from src.data.service_request_repository import ServiceRequestRepository
-from src.domain.errors import (AccountNotOwned, ApprovalRequired, ComplaintNotFound, CustomerNotFound,
-                               ForbiddenRole, InvalidTransition)
+from src.domain.errors import (AccountActionRefused, AccountNotFound, AccountNotOwned, ApprovalRequired,
+                               ComplaintNotFound, CustomerNotFound, ForbiddenRole, InvalidTransition)
 from src.domain.models import CLOSABLE, ComplaintStatus, Role, needs_approval, transition_problem
 
 
@@ -32,6 +32,7 @@ ACCOUNT_FIELDS = ("account_id", "customer_id", "account_type", "status")
 COMPLAINT_FIELDS = ("complaint_id", "customer_id", "account_id", "category", "status", "priority",
                     "channel", "date_opened", "date_closed", "summary", "disputed_amount_cad")
 LIST_FIELDS = ("complaint_id", "customer_id", "category", "status", "priority", "date_opened")
+ACTIVE, CLOSED_ACCOUNT = "ACTIVE", "CLOSED"   # account.status values in bank.db
 
 
 def _pick(row, fields):
@@ -77,11 +78,11 @@ class ComplaintService:
                 raise ComplaintNotFound(f"Complaint {complaint_id} not found.")
             return self._complaint_with_children(repos, _contract_complaint(_row(complaint)))
 
-    def list_complaints(self, category=None, status=None, limit=20):
+    def list_complaints(self, category=None, status=None, limit=20, customer_id=None, offset=0):
         """Complaint summaries for the agent's list_complaints tool (not in contract v2.2.0).
         Summary fields only: no complaint text or amounts."""
         with self.db.transaction() as conn:
-            rows = self.repositories(conn).complaints.find(category, status, limit)
+            rows = self.repositories(conn).complaints.find(category, status, limit, customer_id, offset)
             return [_pick(_contract_complaint(_row(c)), LIST_FIELDS) for c in rows]
 
     def create_complaint(self, customer_id, account_id, channel, category, priority, complaint_text,
@@ -168,6 +169,62 @@ class ComplaintService:
                     "audit_event_id": audit_event_id_for(history_id)}  # built from the new history_id
         # ---- TRANSACTION CLOSES: commit on return, rollback if anything above raised ----
 
+
+    # ---------- accounts (agent tools; not in contract v2.2.0) ----------
+
+    def update_balance(self, customer_id, account_id, amount_cad, role, actor_id=None):
+        """Add amount_cad to the balance (negative = withdraw). A change above CAD 1,000
+        either way needs a Supervisor; the balance can never go below zero."""
+        role, amount = _v(role), Decimal(str(amount_cad))
+        if amount == 0:
+            raise AccountActionRefused("The amount must not be zero.")
+        if needs_approval(abs(amount)) and role != Role.SUPERVISOR:
+            raise ApprovalRequired(f"A change of CAD {abs(amount):,.2f} is above CAD 1,000.00, "
+                                   "so a Supervisor must make it.")
+        with self.db.transaction() as conn:
+            repos = self.repositories(conn)
+            account = self._customer_account(repos, customer_id, account_id)
+            if account["status"] != ACTIVE:
+                raise AccountActionRefused(f"Account {account_id} is {account['status']}, not ACTIVE.")
+            before = Decimal(str(account["current_balance"] or 0))
+            after = before + amount
+            if after < 0:
+                raise AccountActionRefused(f"Account {account_id} holds CAD {before:,.2f}; "
+                                           f"withdrawing CAD {-amount:,.2f} would make it negative.")
+            repos.accounts.update(account_id, current_balance=after)
+            return {"account_id": account_id, "customer_id": customer_id, "previous_balance": before,
+                    "current_balance": after, "changed_by": actor_id}
+
+    def delete_account(self, customer_id, account_id, role, actor_id=None):
+        """Supervisor only, and the balance must be zero. The row is kept and marked CLOSED,
+        because complaints and service requests still refer to the account (foreign keys)
+        and bank records must be retained."""
+        role = _v(role)
+        if role != Role.SUPERVISOR:
+            raise ForbiddenRole(f"{role} cannot delete an account.")
+        with self.db.transaction() as conn:
+            repos = self.repositories(conn)
+            account = self._customer_account(repos, customer_id, account_id)
+            if account["status"] == CLOSED_ACCOUNT:
+                raise AccountActionRefused(f"Account {account_id} is already closed.")
+            balance = Decimal(str(account["current_balance"] or 0))
+            if balance != 0:
+                raise AccountActionRefused(f"Account {account_id} still holds CAD {balance:,.2f}; "
+                                           "it must be zero before the account is deleted.")
+            repos.accounts.update(account_id, status=CLOSED_ACCOUNT)
+            return {"account_id": account_id, "customer_id": customer_id,
+                    "previous_status": account["status"], "status": CLOSED_ACCOUNT,
+                    "deleted_by": actor_id}
+
+    def _customer_account(self, repos, customer_id, account_id):
+        """The account as a dict, checked to exist and to belong to the customer."""
+        account = repos.accounts.get_by_id(account_id)
+        if account is None:
+            raise AccountNotFound(f"Account {account_id} not found.")
+        account = _row(account)
+        if account["customer_id"] != customer_id:
+            raise AccountNotOwned(f"Account {account_id} does not belong to {customer_id}.")
+        return account
 
 def _contract_complaint(row):
     """received_at -> date_opened, then keep only contract fields."""

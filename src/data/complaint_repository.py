@@ -15,9 +15,13 @@ class ComplaintRepository:
             .order_by(Complaint.received_at, Complaint.complaint_id)
         )
         return list(self._session.scalars(stmt))
-    def find(self, category=None, status=None, limit=20):
-        """Complaints, oldest first, optionally filtered by category and status."""
-        stmt = select(Complaint).order_by(Complaint.received_at, Complaint.complaint_id).limit(limit)
+    def find(self, category=None, status=None, limit=20, customer_id=None, offset=0):
+        """Complaints, oldest first, optionally filtered by customer, category and status.
+        offset skips that many, for the next page."""
+        stmt = (select(Complaint).order_by(Complaint.received_at, Complaint.complaint_id)
+                .offset(offset).limit(limit))
+        if customer_id:
+            stmt = stmt.where(Complaint.customer_id == customer_id)
         if category:
             stmt = stmt.where(Complaint.category == category)
         if status:
