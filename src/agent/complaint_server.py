@@ -1,13 +1,3 @@
-"""Complaint MCP server (stdio): the complaint agent's tools (customers, accounts, complaints).
-
-Started by src/agent/mcp_client.py as a subprocess:  python -m src.agent.complaint_server
-Never print() here: stdout is the MCP channel.
-
-`role` and `actor_id` arguments are filled in by mcp_client.py from the caller's actor
-headers and hidden from the model, so a question can never choose its own role.
-Write tools only run when the request has approve: true (held otherwise, in mcp_client.py);
-the service still checks every rule (who may do what, CAD 1,000 approval limit).
-"""
 import json
 import re
 from decimal import Decimal
@@ -41,10 +31,6 @@ def as_text(data):
 def clean_id(value):
     """'  cus001 ' -> 'CUS001': the model sometimes sends lowercase or spaces."""
     return value.strip().upper()
-
-
-# Each tool returns a message specific to what went wrong, so the model can tell the user
-# exactly that: a malformed ID, an ID that does not exist, or the database being down.
 
 @mcp.tool
 def get_customer(customer_id: str) -> str:

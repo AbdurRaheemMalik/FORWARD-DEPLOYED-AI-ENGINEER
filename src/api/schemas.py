@@ -1,6 +1,3 @@
-"""Request and response models (Exercise 3.2.2). Field names, enums and patterns
-follow openapi v2.2.0. Response models list ONLY contract fields, so nothing extra
-(email, risk_category, balances) can leak even if a repository returns it."""
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, List, Literal, Optional
@@ -20,10 +17,9 @@ APPROVAL_ID = r"^APR-[0-9]{6}$"
 
 
 class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid")   # unknown fields -> 422 VALIDATION_ERROR
+    model_config = ConfigDict(extra="forbid")
 
 
-# ---------- T-004 search_policy (POST /policy/query) ----------
 
 DocumentType = Literal["Policy", "Playbook", "Guide", "FAQ", "Casebook", "Bulletin"]
 
@@ -42,8 +38,6 @@ class PolicyQueryRequest(Strict):
 
 
 class PolicyEvidence(BaseModel):
-    # Not Strict: the stored metadata has more fields (category, filename, checksum...),
-    # and the default "ignore" drops them, so only these contract fields are returned.
     evidence_ref: str = Field(pattern=EVIDENCE_REF)
     source_id: str
     title: str
@@ -84,7 +78,6 @@ class StatusUpdateRequest(Strict):
 # ---------- T-002 ----------
 
 class AccountSummary(Strict):
-    """No balance, no account number."""
     account_id: str
     customer_id: str
     account_type: Literal["Chequing", "Savings", "Credit Card", "Mortgage"]
@@ -99,7 +92,6 @@ class AccountList(Strict):
 # ---------- T-003 ----------
 
 class StatusHistoryRow(Strict):
-    """Contract schema ComplaintStatusHistory: one complaint_status_history row."""
     history_id: str = Field(pattern=HISTORY_ID)
     complaint_id: str = Field(pattern=COMPLAINT_ID)
     old_status: Optional[ComplaintStatus]          # required, null for the first row
@@ -132,10 +124,7 @@ class Complaint(Strict):
     linked_service_requests: List[ServiceRequest]
 
 
-# ---------- create_complaint (NOT in contract v2.2.0, which removed POST /complaints) ----------
-
 class ComplaintCreate(Strict):
-    """What the caller supplies. The server sets complaint_id, status (Open) and dates."""
     customer_id: str = Field(pattern=CUSTOMER_ID)
     account_id: Optional[str] = Field(default=None, pattern=ACCOUNT_ID)
     channel: Channel
@@ -143,8 +132,6 @@ class ComplaintCreate(Strict):
     priority: Priority = Priority.MEDIUM
     complaint_text: str = Field(min_length=5, max_length=2000)
 
-
-# ---------- T-008 ----------
 
 class StatusUpdateResult(Strict):
     complaint_id: str

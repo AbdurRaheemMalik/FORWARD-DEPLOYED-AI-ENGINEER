@@ -1,33 +1,28 @@
-"""Actor headers and service dependency (Exercise 3.2.2).
-get_actor reads the three headers as OPTIONAL so a missing one gives
-401 UNAUTHENTICATED (our envelope), not FastAPI's 422.
-"""
 import re
 from dataclasses import dataclass
 from typing import Optional
-
 from fastapi import Header, Request
 from fastapi.openapi.utils import get_openapi
-
 from src.api.errors import ApiError
 
+CUSTOMER_ID = re.compile(r"^CUS[0-9]{3}$")
 ACTOR_ID = re.compile(r"^EMP[0-9]{3}$")
 ROLES = ("Analyst", "Supervisor")
 ACTOR_TYPES = ("human", "agent")
+CUSTOMER_ROLE = "Customer"   # JWT agent routes only; the contract routes stay staff-only
 
-# How the contract documents the headers (components/parameters).
 ACTOR_HEADER_SCHEMAS = {
     "X-Actor-Id": {"type": "string", "pattern": ACTOR_ID.pattern, "example": "EMP001"},
     "X-Actor-Role": {"type": "string", "enum": list(ROLES)},
     "X-Actor-Type": {"type": "string", "enum": list(ACTOR_TYPES)},
 }
 
-
 @dataclass(frozen=True)
 class Actor:
     actor_id: str
     role: str
     actor_type: str
+    session_id: str = "default"  
 
 
 def _unauthenticated(header):
@@ -43,7 +38,7 @@ def get_actor(
         raise _unauthenticated("X-Actor-Id")
     if x_actor_role not in ROLES:
         raise _unauthenticated("X-Actor-Role")
-    if x_actor_type not in ACTOR_TYPES:   # required, no default
+    if x_actor_type not in ACTOR_TYPES:
         raise _unauthenticated("X-Actor-Type")
     return Actor(actor_id=x_actor_id, role=x_actor_role, actor_type=x_actor_type)
 
@@ -53,8 +48,6 @@ def get_service(request: Request):
 
 
 def document_actor_headers(app):
-    """Show the actor headers in /docs as the contract does: required, with pattern/enum."""
-
     def openapi():
         if app.openapi_schema:
             return app.openapi_schema

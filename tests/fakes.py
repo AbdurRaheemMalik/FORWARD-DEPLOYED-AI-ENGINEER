@@ -90,7 +90,7 @@ class FakeComplaints:
         self.s.complaints[complaint_id] = {
             "complaint_id": complaint_id, "customer_id": customer_id, "account_id": account_id,
             "channel": channel, "category": category, "priority": priority, "status": "Open",
-            "date_opened": received_at.date(), "date_closed": None}
+            "complaint_text": complaint_text, "date_opened": received_at.date(), "date_closed": None}
         return complaint_id
 
 

@@ -15,6 +15,5 @@ class Complaint(Base):
     priority: Mapped[str | None] = mapped_column(String)
     status: Mapped[str] = mapped_column(String, nullable=False)
     received_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
-    assigned_analyst_id: Mapped[str | None] = mapped_column(ForeignKey("employee.employee_id"))
     # Set by close (contract: date_closed); None while the complaint is not Closed.
     date_closed: Mapped[date | None] = mapped_column(Date)

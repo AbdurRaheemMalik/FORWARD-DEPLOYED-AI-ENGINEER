@@ -6,7 +6,6 @@ from fastapi.security import HTTPAuthorizationCredentials
 
 from src.api import auth
 from src.api.auth import get_token_actor, make_token
-from src.api.deps import Actor
 from src.api.errors import ApiError
 
 SECRET = "test-secret-" + "x" * 40
@@ -33,7 +32,19 @@ def signed(claims, secret=SECRET):
 
 
 def test_valid_token_gives_the_actor_inside_it():
-    assert actor_from(make_token("EMP002", "Supervisor")) == Actor("EMP002", "Supervisor", "human")
+    actor = actor_from(make_token("EMP002", "Supervisor"))
+    assert (actor.actor_id, actor.role, actor.actor_type) == ("EMP002", "Supervisor", "human")
+    assert len(actor.session_id) == 16
+
+
+def test_customer_token_gives_a_customer():
+    actor = actor_from(make_token("CUS001", "Customer"))
+    assert (actor.actor_id, actor.role) == ("CUS001", "Customer")
+
+
+def test_each_token_is_a_new_session():
+    assert actor_from(make_token("EMP001", "Analyst")).session_id != \
+        actor_from(make_token("EMP001", "Analyst")).session_id
 
 
 def test_missing_token_is_401():
@@ -56,11 +67,14 @@ def test_edited_token_is_401():
 
 @pytest.mark.parametrize("token", [
     "not-a-token",
-    signed({"sub": "EMP001", "role": "Supervisor", "actor_type": "human", "exp": 9999999999}, secret="wrong-" + "y" * 40),
-    signed({"sub": "EMP001", "role": "Customer", "actor_type": "human", "exp": 9999999999}),
-    signed({"sub": "someone", "role": "Analyst", "actor_type": "human", "exp": 9999999999}),
-    signed({"sub": "EMP001", "role": "Analyst", "actor_type": "human"}),          # no expiry
-    jwt.encode({"sub": "EMP001", "role": "Supervisor", "actor_type": "human", "exp": 9999999999},
+    signed({"sub": "EMP001", "role": "Supervisor", "actor_type": "human", "sid": "s1", "exp": 9999999999}, secret="wrong-" + "y" * 40),
+    signed({"sub": "EMP001", "role": "Customer", "actor_type": "human", "sid": "s1", "exp": 9999999999}),
+    signed({"sub": "CUS001", "role": "Analyst", "actor_type": "human", "sid": "s1", "exp": 9999999999}),
+    signed({"sub": 123, "role": "Customer", "actor_type": "human", "sid": "s1", "exp": 9999999999}),
+    signed({"sub": "someone", "role": "Analyst", "actor_type": "human", "sid": "s1", "exp": 9999999999}),
+    signed({"sub": "EMP001", "role": "Analyst", "actor_type": "human", "sid": "s1"}),   # no expiry
+    signed({"sub": "EMP001", "role": "Analyst", "actor_type": "human", "exp": 9999999999}),   # no session
+    jwt.encode({"sub": "EMP001", "role": "Supervisor", "actor_type": "human", "sid": "s1", "exp": 9999999999},
                None, algorithm="none"),                                          # unsigned
 ])
 def test_bad_tokens_are_401(token):
@@ -74,10 +88,12 @@ def test_no_secret_configured_is_503(monkeypatch):
     assert caught.value.http_status == 503
 
 
-def test_dev_command_reads_the_role_from_the_employee_table(monkeypatch, capsys):
+def test_dev_command_reads_the_role_from_the_employee_or_customer_table(monkeypatch, capsys):
     class Session:
-        def get(self, _model, employee_id):
-            return {"EMP002": type("E", (), {"role": "Supervisor"})}.get(employee_id)
+        def get(self, model, person_id):
+            if model.__name__ == "Customer":
+                return {"CUS001": object()}.get(person_id)
+            return {"EMP002": type("E", (), {"role": "Supervisor"})}.get(person_id)
 
     class DB:
         def transaction(self):
@@ -85,9 +101,11 @@ def test_dev_command_reads_the_role_from_the_employee_table(monkeypatch, capsys)
             return nullcontext(Session())
 
     monkeypatch.setattr("src.data.database_manager.DatabaseManager", DB)
-    monkeypatch.setattr("sys.argv", ["auth", "emp002"])
-    auth.main()
-    assert actor_from(capsys.readouterr().out.strip()).role == "Supervisor"
-    monkeypatch.setattr("sys.argv", ["auth", "EMP404"])
-    with pytest.raises(SystemExit, match="No Analyst or Supervisor"):
+    for person, role in [("emp002", "Supervisor"), ("cus001", "Customer")]:
+        monkeypatch.setattr("sys.argv", ["auth", person])
         auth.main()
+        assert actor_from(capsys.readouterr().out.strip()).role == role
+    for unknown in ["EMP404", "CUS404"]:
+        monkeypatch.setattr("sys.argv", ["auth", unknown])
+        with pytest.raises(SystemExit, match="No Analyst, Supervisor or customer"):
+            auth.main()

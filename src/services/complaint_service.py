@@ -79,8 +79,6 @@ class ComplaintService:
             return self._complaint_with_children(repos, _contract_complaint(_row(complaint)))
 
     def list_complaints(self, category=None, status=None, limit=20, customer_id=None, offset=0):
-        """Complaint summaries for the agent's list_complaints tool (not in contract v2.2.0).
-        Summary fields only: no complaint text or amounts."""
         with self.db.transaction() as conn:
             rows = self.repositories(conn).complaints.find(category, status, limit, customer_id, offset)
             return [_pick(_contract_complaint(_row(c)), LIST_FIELDS) for c in rows]
@@ -227,9 +225,12 @@ class ComplaintService:
         return account
 
 def _contract_complaint(row):
-    """received_at -> date_opened, then keep only contract fields."""
+    """Database names -> contract names (received_at -> date_opened, complaint_text ->
+    summary), then keep only contract fields."""
     if "date_opened" not in row and "received_at" in row:
         row["date_opened"] = _as_date(row["received_at"])
+    if "summary" not in row and "complaint_text" in row:
+        row["summary"] = row["complaint_text"]   # what the customer said
     return _pick(row, COMPLAINT_FIELDS)
 
 

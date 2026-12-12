@@ -34,11 +34,11 @@ def db(tmp_path):
             Complaint(complaint_id="CMP1", customer_id="C1", account_id="A1",
                       channel="Web", category="Fee Dispute", complaint_text="Fee",
                       priority="High", status="OPEN",
-                      received_at=datetime(2025, 1, 1, 9, 0), assigned_analyst_id="E1"),
+                      received_at=datetime(2025, 1, 1, 9, 0)),
             Complaint(complaint_id="CMP2", customer_id="C1", account_id=None,
                       channel="Phone", category="Service Delay", complaint_text="Slow",
                       priority="Low", status="OPEN",
-                      received_at=datetime(2025, 1, 2, 9, 0), assigned_analyst_id="E1"),
+                      received_at=datetime(2025, 1, 2, 9, 0)),
         ])
     yield manager
     manager.engine.dispose()

@@ -1,26 +1,3 @@
-"""Error responses (Exercise 3.2.1, extended in 3.2.2, completed in 3.3.2).
-
-Every error uses the contract v2.2.0 body, and nothing else:
-    {"error": {"code", "message", "correlation_id", "retryable", ["details"]}}
-
-| HTTP | code                   | handler                    |
-|------|------------------------|----------------------------|
-| 401  | UNAUTHENTICATED        | api_error (deps.get_actor) |
-| 403  | FORBIDDEN_ROLE         | domain_error               |
-| 404  | NOT_FOUND              | domain_error / http_error  |
-| 405  | METHOD_NOT_ALLOWED     | http_error                 |
-| 409  | INVALID_TRANSITION     | domain_error               |
-| 409  | APPROVAL_REQUIRED      | domain_error               |
-| 409  | ACCOUNT_ACTION_REFUSED | domain_error (not in contract: agent account tools) |
-| 422  | VALIDATION_ERROR       | validation_error           |
-| 503  | DEPENDENCY_UNAVAILABLE | database_unavailable       |
-| 503  | DEPENDENCY_UNAVAILABLE | retrieval_unavailable      |
-| 503  | DEPENDENCY_UNAVAILABLE | ai_api_unavailable         |
-| 503  | DEPENDENCY_UNAVAILABLE | mcp_server_unavailable     |
-| 500  | INTERNAL_ERROR         | internal_error             |
-
-No message ever contains str(exc), a stack trace or SQL.
-"""
 import uuid
 
 import anyio

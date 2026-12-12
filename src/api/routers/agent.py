@@ -1,37 +1,46 @@
-"""NOT IN CONTRACT v2.2.0: two LangChain agents behind one router, tools from the MCP server.
-POST /agent/complaint/query -> complaint agent; changes only run with "approve": true,
-                               otherwise they come back as pending_actions
-POST /agent/policy/query    -> policy agent
+"""NOT IN CONTRACT v2.2.0: the agent routes. The investigation agent is the only way in; it
+asks the complaint and policy agents itself (they have no routes of their own).
+POST /agent/investigation/query           -> starts the workflow (workflow.py, a LangGraph StateGraph)
+    Analyst / Supervisor: investigation agent -> reviewer agent -> PAUSED for review
+    Customer: their own complaints only (look up, log a new one); no policy, no recommendation
+GET  /agent/reviews                       -> Supervisor: reviews, each with the reviewer agent's check
+POST /agent/reviews/{review_id}/decision  -> Supervisor decides, which resumes the workflow:
+                                             approve / reject / request_changes / escalate, with a rationale
 Who is asking comes from a signed JWT (Authorization: Bearer, see src/api/auth.py), not the
 actor headers; the agents use that role, never one named in the question.
 Routes only translate."""
+from typing import Literal
+
 from fastapi import APIRouter, Depends
 from pydantic import Field
 
-from src.agent.agent import ask_complaint_agent
-from src.agent.policy_agent import ask_policy_agent
+from src.agent import workflow
 from src.api.auth import get_token_actor
 from src.api.deps import Actor
 from src.api.schemas import Strict
 
 router = APIRouter(prefix="/agent", tags=["Agent"])
-SessionId = Field("default", min_length=1, max_length=64)
 
 
 class AgentQuestion(Strict):
     question: str = Field(min_length=3, max_length=500, pattern=r"\S")
-    session_id: str = SessionId
 
 
-class ComplaintQuestion(AgentQuestion):
-    approve: bool = False   # true: a person has checked the change and allows it to run
+@router.post("/investigation/query", operation_id="investigation_query")
+async def investigation_query(body: AgentQuestion, actor: Actor = Depends(get_token_actor)):
+    return await workflow.start(body.question, actor)
 
 
-@router.post("/complaint/query", operation_id="complaint_query")
-async def complaint_query(body: ComplaintQuestion, actor: Actor = Depends(get_token_actor)):
-    return await ask_complaint_agent(body.question, body.session_id, actor, body.approve)
+class Decision(Strict):
+    decision: Literal["approve", "reject", "request_changes", "escalate"]
+    rationale: str = Field(min_length=3, max_length=500, pattern=r"\S")   # why: always recorded
 
 
-@router.post("/policy/query", operation_id="policy_query")
-async def policy_query(body: AgentQuestion, actor: Actor = Depends(get_token_actor)):
-    return {"answer": await ask_policy_agent(body.question, body.session_id, actor)}
+@router.get("/reviews", operation_id="list_reviews")
+async def list_reviews(actor: Actor = Depends(get_token_actor)):
+    return {"reviews": workflow.list_reviews(actor)}            # Supervisor only (403 otherwise)
+
+
+@router.post("/reviews/{review_id}/decision", operation_id="decide_review")
+async def decide_review(review_id: str, body: Decision, actor: Actor = Depends(get_token_actor)):
+    return await workflow.decide(review_id, body.decision, body.rationale, actor)

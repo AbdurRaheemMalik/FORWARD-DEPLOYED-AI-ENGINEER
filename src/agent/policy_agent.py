@@ -5,7 +5,7 @@ The complaint agent (agent.py) handles customers and complaints."""
 from src.api.errors import ApiError
 
 TOOLS = ["search_policy"]
-PROMPT = ("You answer bank policy questions from employees and customers, for example about "
+PROMPT = ("You answer bank policy questions for bank staff, for example about "
           "fees, transfers or complaint handling. Explain in plain language. "
           "Only answer using search_policy, never your own knowledge. "
           "Cite every policy point with its evidence_ref, e.g. [KB-001#c004]. "
@@ -16,13 +16,13 @@ PROMPT = ("You answer bank policy questions from employees and customers, for ex
 agent = None   # set by mcp_client.initialize_mcp
 
 
-async def ask_policy_agent(message, session_id, actor):
-    """One turn. Memory is per actor and session_id."""
+async def ask_policy_agent(message, actor):
+    """One turn. Memory is per person and sign-in (the token's session)."""
     if agent is None:
         raise ApiError(503, "DEPENDENCY_UNAVAILABLE", "Agent tools (MCP server) unavailable.")
     result = await agent.ainvoke(
         {"messages": [{"role": "user", "content": message}]},
-        config={"configurable": {"thread_id": f"{actor.actor_id}:{session_id}"}},
+        config={"configurable": {"thread_id": f"{actor.actor_id}:{actor.session_id}"}},
         context=actor,
     )
     return result["messages"][-1].text
